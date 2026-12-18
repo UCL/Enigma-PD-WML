@@ -1,6 +1,6 @@
 # Enigma-PD-WML [![DOI](https://zenodo.org/badge/846437973.svg)](https://doi.org/10.5281/zenodo.23390749)
 
-Segment White Matter Lesions (WML) in T1-weighted and FLAIR MRI images using FSL and UNet-pgs
+A containerised pipeline for segmention of white matter lesions (WML) from T1-weighted and FLAIR MRI images using FSL and UNet-pgs, outputting binary WML maps in subject-native and MNI space.
 
 > [!IMPORTANT]
 > The pipeline code is BSD 3-Clause licensed, but the pipeline depends on FSL and UNet-pgs, which
@@ -14,26 +14,32 @@ the same scanning session. The analysis steps (including pre- and post- processi
 - [FSL (FMRIB Software Library)](https://fsl.fmrib.ox.ac.uk/fsl/docs/) : a library of analysis tools for FMRI, MRI and
   diffusion brain imaging data.
 
-- [UNet-pgs](https://www.sciencedirect.com/science/article/pii/S1053811921004171?via%3Dihub) : A segmentation pipeline
+- [UNet-pgs](https://www.sciencedirect.com/science/article/pii/S1053811921004171?via%3Dihub) : a segmentation pipeline
   for white matter hyperintensities (WMHs) using U-Net.
 
-- [Nipoppy](https://nipoppy.readthedocs.io/en/stable/installation.html) : A Python package
+Optional: 
+- [Nipoppy](https://nipoppy.readthedocs.io/en/stable/installation.html) : a Python package
   to structure DICOM and NIFTI images in BIDS format
+
 
 For details of the processing steps, see the [pipeline documentation](/docs/pipeline.md).
 
 The pipeline is available as a [Docker](https://www.docker.com/) or [Apptainer](https://apptainer.org/) container,
-allowing it to be run on many different systems.
+allowing it to be run on different systems.
 
 ## How to run the pipeline?
 
-Setting up and running the pipeline requires the following steps, which are explained in detail in the sections below:
+Setting up and running the pipeline requires the following steps, which are explained in detail in the sections below.
+
+For a walk-through of how to use the pipeline, detailed information on the steps within the container, and the rationale
+ behind each step, see our [ENIGMA-PD-WML pipeline toolbox paper](https://doi.org/10.1002/hbm.70714) in Human Brain
+ Mapping.
 
 ```mermaid
 %%{init: {"flowchart": {"htmlLabels": false}} }%%
 flowchart TD
     installation("`Install prerequisites`")
-    convert("`Ensure data is in BIDS format`")
+    convert("`Ensure data is in a compatible format`")
     run("`Run the container with Docker / Apptainer`")
     installation --> convert
     convert --> run
@@ -61,7 +67,7 @@ to restructure your data into the required format.
 
 For detailed instructions on the BIDSification process, please see the
 [excellent guide](https://github.com/ENIGMA-PD/FS7?tab=readme-ov-file#getting-started) written by the
-ENIGMA-PD core team for the FS7 pipeline.
+ENIGMA-PD core team for the FreeSurfer 7 pipeline.
 
 Once you have converted your data to BIDS format, your data directory should have the following
 structure:
@@ -106,13 +112,13 @@ docker run -v "${PWD}":/data hamiedaharoon24/enigma-pd-wml:<tag>
 
 where `<tag>` is the version of the image you would like to pull.
 
-For example, to run the analysis using version `1.1.1` of the image:
+For example, to run the analysis using version `1.2.0` of the image:
 
 ```bash
-docker run -v "${PWD}":/data hamiedaharoon24/enigma-pd-wml:1.1.1
+docker run -v "${PWD}":/data hamiedaharoon24/enigma-pd-wml:1.2.0
 ```
 
-Note, the image will be downloaded from Docker Hub the first time you run a particular version of the
+Please note, the image will be downloaded from Docker Hub the first time you run a particular version of the
 image.
 
 ### Using Apptainer
@@ -125,29 +131,29 @@ apptainer build enigma-pd-wml-<tag>.sif docker://hamiedaharoon24/enigma-pd-wml:<
 ```
 
 where `<tag>` is the version of the image you would like to pull. For example, to build an Apptainer
-image from version `1.1.1` of the Docker image:
+image from version `1.2.0` of the Docker image:
 
 ```bash
-apptainer build enigma-pd-wml-1.1.1.sif docker://hamiedaharoon24/enigma-pd-wml:1.0.1
+apptainer build enigma-pd-wml-1.2.0.sif docker://hamiedaharoon24/enigma-pd-wml:1.0.1
 ```
 
-This will create an `enigma-pd-wml-1.1.1.sif` image file in your current working directory.
+This will create an `enigma-pd-wml-1.2.0.sif` image file in your current working directory.
 
 To run the analysis (changing the version number in the filename if necessary):
 
 ```bash
-apptainer run --bind "${PWD}":/data enigma-pd-wml-1.1.1.sif
+apptainer run --bind "${PWD}":/data enigma-pd-wml-1.2.0.sif
 ```
 
 Note, this requires either:
 
-- the `enigma-pd-wml-1.1.1.sif` file is in your current working
+- the `enigma-pd-wml-<tag>.sif` file is in your current working
   directory (which should be your top-level BIDS data directory)
 - or, you provide the full path to the `.sif` file in the command
 
 ### Options
 
-- `-n` : the number of jobs to run in parallel. Defaults to 1. See also potentials issues
+- `-n` : the number of jobs to run in parallel. Defaults to 1. See potential issues
   of [increased memory usage](#tensorflow-memory-usage) when running in parallel.
 
 - `-o` : overwrite existing intermediate files
@@ -159,7 +165,7 @@ Note, this requires either:
   completed. This is useful if, for example, the pipeline fails at a late stage and you want to run it again, without
   having to re-run time-consuming earlier steps. This is the default behaviour.
 
-- `-f` : Path to a file containing a list of subjects to target.
+- `-f` : path to a file containing a list of subjects to target.
 
   The path must be relative to your data directory, and the file must be within the `data/` directory or one of its
   sub-directories. The file must contain one subject per line, e.g.
@@ -170,12 +176,12 @@ Note, this requires either:
   sub-3
   ```
 
-- `-s` : Comma-separated list of subjects to include in the analysis, e.g. `-s sub-1,sub-2,sub-3`
+- `-s` : comma-separated list of subjects to include in the analysis, e.g. `-s sub-1,sub-2,sub-3`
 
 - `-l` : path to CSV file containing list of subjects to include in the analysis. This should only be used if you would
   like to [run the pipeline on non-BIDS data](./docs/non-bids-data.md). This path must be relative to your data directory.
 
-- `-q`: The prefix to use for HTML files generated as part of the [QC workflow](./docs/qc_usage.md).
+- `-q`: prefix to use for HTML files generated as part of the [QC workflow](./docs/qc_usage.md).
 
   E.g. a prefix of 'dataset_a' would result in html files named like: dataset_a_ENIGMA_WML_QC_Linear_01.html. If you are
   running the enigma-pd-wml pipeline multiple times with different datasets, you must set this prefix to a different
@@ -272,7 +278,7 @@ These zip files should contain 16 files:
 - `T1_biascorr_brain_to_MNI_nonlin.nii.gz`: T1 bias-corrected brain non-linearly warped to MNI space.
 
 > [!NOTE]
-> Please send these zip files to the ENIGMA-PD Vasc team.
+> If running the pipeline as part of the ENIGMA-PD-WML project, please send these zip files to the ENIGMA-PD-WML team.
 
 #### Intermediate files
 
@@ -376,7 +382,7 @@ similar to:
 
 You may want to try:
 
-- Running the pipeline on a system with more memory
+- Running the pipeline on a system with more memory.
 
 - Reducing the number of jobs passed to the `-n` option (if you're using it). This will slow down the pipeline, but
   also reduce overall memory usage.
@@ -407,6 +413,10 @@ Dr Sarah Al-Bachari, Miss Shauna Angell, Dr Hamied Haroon, Dr Robin Long, Miss R
 Academy of Medical Sciences and Professor Schrag for directly supporting the project.  The Centre for Advanced Research
 Computing at UCL. All members of the ENIGMA-PD core team. Professor Laura Parkes and the University of Manchester
 computing facilities.
+
+## Publications
+- [Comparison of Automated White Matter Lesion Segmentation Approaches for use in Large, Multi-Site Data Analyses in Parkinson’s Disease](https://doi.org/10.3389/fnins.2026.1904361), *Frontiers in Neuroscience*, doi: 10.3389/fnins.2026.1904361
+- [The ENIGMA-PD-WML Pipeline: A Containerized, User-Friendly Approach for Accurate, Standardized Segmentation of White Matter Lesions in Multi-Site MRI Data](https://doi.org/10.1002/hbm.70714), *Human Brain Mapping*, doi: 10.1002/hbm.70714
 
 ## Citations
 
