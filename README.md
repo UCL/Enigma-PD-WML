@@ -1,6 +1,6 @@
 # Enigma-PD-WML [![DOI](https://zenodo.org/badge/846437973.svg)](https://doi.org/10.5281/zenodo.23390749)
 
-A containerised pipeline for segmention of white matter lesions (WML) from T1-weighted and FLAIR MRI images using FSL and UNet-pgs, outputting binary WML maps in subject-native and MNI space.
+A containerised pipeline for segmention of white matter lesions (WML) from T1-weighted and FLAIR MRI images using FSL and UNet-pgs tools, outputting binary WML maps in subject-native and MNI space.
 
 > [!IMPORTANT]
 > The pipeline code is BSD 3-Clause licensed, but the pipeline depends on FSL and UNet-pgs, which
@@ -17,10 +17,10 @@ the same scanning session. The analysis steps (including pre- and post- processi
 - [UNet-pgs](https://www.sciencedirect.com/science/article/pii/S1053811921004171?via%3Dihub) : a segmentation pipeline
   for white matter hyperintensities (WMHs) using U-Net.
 
-Optional: 
+Optional:
+
 - [Nipoppy](https://nipoppy.readthedocs.io/en/stable/installation.html) : a Python package
   to structure DICOM and NIFTI images in BIDS format
-
 
 For details of the processing steps, see the [pipeline documentation](/docs/pipeline.md).
 
@@ -415,6 +415,7 @@ Computing at UCL. All members of the ENIGMA-PD core team. Professor Laura Parkes
 computing facilities.
 
 ## Publications
+
 - [Comparison of Automated White Matter Lesion Segmentation Approaches for use in Large, Multi-Site Data Analyses in Parkinson’s Disease](https://doi.org/10.3389/fnins.2026.1904361), *Frontiers in Neuroscience*, doi: 10.3389/fnins.2026.1904361
 - [The ENIGMA-PD-WML Pipeline: A Containerized, User-Friendly Approach for Accurate, Standardized Segmentation of White Matter Lesions in Multi-Site MRI Data](https://doi.org/10.1002/hbm.70714), *Human Brain Mapping*, doi: 10.1002/hbm.70714
 
